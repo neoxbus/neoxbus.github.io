@@ -1,0 +1,536 @@
+/* =====================================================================
+   Readable Light Theme — ใช้ร่วมกันทุกโหมด
+   ฟอนต์: Google Sans (รองรับทั้งอังกฤษและไทย)
+   พื้นหลัง: Soft Cloud #F1EEF8
+   สี 5 ธาตุ: WOOD #42CDA6 · FIRE #F05A83 · EARTH #E9A84C · METAL #C5D0E0 · WATER #538BEB
+   (สีของ class Tailwind ถูกแทนด้วยชุดสีใน palette.js)
+   ไฟล์นี้ถูกแทรกท้าย <head> ของทุกโหมด จึง override สไตล์เดิมได้
+   ===================================================================== */
+
+:root {
+    --ui-font: 'Google Sans', 'Google Sans Text', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --ui-bg: #F1EEF8;            /* Soft Cloud */
+    --ui-card: #ffffff;
+    --ui-subcard: #F8F7FC;
+    --ui-border: #DCD8E8;
+    --ui-border-strong: #A6B2C4; /* METAL 400 */
+    --ui-text: #21272F;          /* METAL 950 */
+    --ui-text-muted: #5A6473;    /* METAL 700 */
+    --wood: #42CDA6;
+    --fire: #F05A83;
+    --earth: #E9A84C;
+    --metal: #C5D0E0;
+    --water: #538BEB;
+    --ui-focus: #538BEB;         /* WATER */
+    --ui-focus-ring: rgba(83, 139, 235, 0.28);
+}
+
+/* ---------- พื้นหลังและตัวอักษรหลัก ---------- */
+html { font-size: 16px; }
+
+body {
+    background: var(--ui-bg) !important;
+    background-image: none !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+body, button, input, select, textarea, optgroup, option,
+.font-sans, .rosemary-subtitle, .font-rosemary {
+    font-family: var(--ui-font) !important;
+}
+
+.rosemary-subtitle { letter-spacing: 0 !important; }
+
+/* ---------- ขนาดตัวอักษร: เล็กสุด 14px ---------- */
+.text-\[8px\], .text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[11px\] {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+}
+.text-xs   { font-size: 14.5px !important; line-height: 1.55 !important; }
+.text-sm   { font-size: 16px !important;   line-height: 1.55 !important; }
+.text-base { font-size: 17px !important;   line-height: 1.55 !important; }
+.text-lg   { font-size: 19px !important;   line-height: 1.45 !important; }
+
+@media (min-width: 640px) {
+    .sm\:text-xs   { font-size: 14.5px !important; }
+    .sm\:text-sm   { font-size: 16px !important; }
+    .sm\:text-base { font-size: 17px !important; }
+    .sm\:text-lg   { font-size: 20px !important; }
+    .sm\:text-xl   { font-size: 22px !important; }
+}
+
+/* ภาษาไทยต้องการระยะบรรทัดเผื่อสระบน-ล่าง */
+.leading-none    { line-height: 1.3 !important; }
+.leading-tight   { line-height: 1.4 !important; }
+.leading-snug    { line-height: 1.5 !important; }
+
+/* ---------- การ์ด / หน้าต่าง ---------- */
+.amoled-glass-header, .clean-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: var(--ui-text) !important;
+    border-bottom: 1px solid var(--ui-border) !important;
+    box-shadow: 0 1px 3px rgba(33, 39, 47, 0.06) !important;
+    backdrop-filter: blur(8px);
+}
+
+.amoled-window, .blue-window,
+.scene-window, .char-window, .prop-window, .timeline-window {
+    background: var(--ui-card) !important;
+    color: var(--ui-text) !important;
+    border: 1px solid var(--ui-border) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+    backdrop-filter: none !important;
+}
+
+/* แถบสีด้านบนของแต่ละส่วน (ช่วยแยกส่วนด้วยสายตา) */
+/* ขอบบนสีประจำขั้นตอน: ฉาก = WATER · ตัวละคร = EARTH · พร็อพ = WOOD · Timeline = FIRE · ผลลัพธ์ = METAL
+   (ค่า --step-* มาจาก palette.js) */
+section[data-step] { border-top: 5px solid var(--step-brand) !important; }
+
+.amoled-subcard, .blue-subcard,
+.scene-subcard, .char-subcard, .prop-subcard, .timeline-subcard {
+    background: var(--ui-subcard) !important;
+    color: var(--ui-text) !important;
+    border: 1px solid var(--ui-border) !important;
+    backdrop-filter: none !important;
+}
+
+/* ---------- ช่องกรอกข้อมูล ---------- */
+.amoled-input, .blue-input, .yellow-sky-input {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    font-size: 15px !important;
+}
+.amoled-input:focus, .blue-input:focus, .yellow-sky-input:focus {
+    outline: none !important;
+    background: #ffffff !important;
+    border-color: var(--ui-focus) !important;
+    box-shadow: 0 0 0 3px var(--ui-focus-ring) !important;
+}
+input::placeholder, textarea::placeholder,
+.amoled-input::placeholder, .blue-input::placeholder, .yellow-sky-input::placeholder {
+    color: #6B7788 !important;   /* METAL 600: contrast 4.55 บนพื้นขาว */
+    opacity: 1;
+}
+.yellow-sky-input:disabled, .amoled-input:disabled, .blue-input:disabled {
+    background: #F5F7FA !important;
+    color: #5A6473 !important;
+}
+
+input, select, textarea { font-size: 15px; }
+
+/* ช่องที่ยังใช้ไม่ได้ (เช่น ต้องอัปโหลดรูปก่อน) ให้ดูอ่อนลง ไม่ใช่กล่องเทาทึบ */
+input:disabled, textarea:disabled, select:disabled {
+    background: #F5F7FA !important;
+    border: 1px dashed #A6B2C4 !important;
+    color: #5A6473 !important;
+}
+textarea { line-height: 1.6 !important; }
+
+.uniform-control { height: 42px !important; }
+
+select option, select optgroup {
+    background: #ffffff !important;
+    color: #111827 !important;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #E9E5F3 !important; }
+::-webkit-scrollbar-thumb {
+    background: var(--metal) !important;
+    border: 2px solid #E9E5F3 !important;
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: #A6B2C4 !important; }
+
+/* ---------- แถบควบคุมด้านบน: ปุ่ม / ช่องเลือก / กล่องเวลา สูงเท่ากันหมด ---------- */
+:root { --header-control-h: 46px; }
+
+header > div > div:last-child > * {
+    height: var(--header-control-h) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    border-width: 1.5px !important;
+}
+
+header > div > div:last-child select {
+    height: 100% !important;
+}
+
+/* กล่องเวลารวม: แสดงป้ายกับตัวเลขในบรรทัดเดียว */
+#headerDurationBox > div {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+    white-space: nowrap;
+}
+#headerDurationBox > div > div { margin-bottom: 0 !important; }
+
+/* กลุ่มกล่องควบคุมด้านบนชิดขวาเสมอ (รวมถึงตอนขึ้นบรรทัดใหม่บนจอแคบ) */
+header > div > div:last-child {
+    margin-left: auto !important;
+    justify-content: flex-end !important;
+}
+
+/* ---------- หัวข้อแอปและไอคอนวิดีโอ: ขนาดเดียวกันทุกโหมด ---------- */
+/* ใช้ [class] เพื่อให้ชนะ class ขนาดตัวอักษรเดิมของแต่ละโหมด */
+header > div > div:first-child > div:first-child[class] {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    box-shadow: 0 2px 6px rgba(33, 39, 47, 0.15) !important;
+}
+header > div > div:first-child > div:first-child svg[class] {
+    width: 22px !important;
+    height: 22px !important;
+    color: #ffffff !important;
+}
+header h1[class] {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+}
+header h1[class] > span + span[class] {          /* ป้ายเวอร์ชันข้างชื่อ */
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    border: 0 !important;
+}
+header > div > div:first-child p[class] {        /* คำอธิบายใต้ชื่อ */
+    font-size: 14.5px !important;
+    line-height: 1.45 !important;
+    font-weight: 500 !important;
+    margin-top: 2px !important;
+}
+
+/* แถบควบคุมกินพื้นที่ที่เหลือหลังชื่อแอป:
+   ช่องอัตราส่วน (.header-aspect) ชิดซ้าย แยกจากปุ่มอื่นที่ชิดขวา */
+header > div > div:last-child { flex: 1 1 auto !important; }
+.header-aspect { margin-right: auto !important; }
+
+
+/* =====================================================================
+   ขั้นตอนจากบนลงล่าง
+   ===================================================================== */
+/* --app-header-h ตั้งโดย shared.js ตามความสูงจริงของแถบด้านบน */
+
+/* แถบขั้นตอน (สร้างโดย shared.js) — ติดอยู่ใต้แถบด้านบน คลิกเพื่อไปยังขั้นตอนนั้น */
+.step-nav {
+    position: sticky;
+    top: calc(var(--app-header-h, 0px) + var(--app-banner-h, 0px));
+    z-index: 29;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+    margin-bottom: 14px;
+    background: var(--ui-bg);
+}
+.step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px 0 6px;
+    border-radius: 999px;
+    border: 1.5px solid var(--step-brand);
+    background: #ffffff;
+    color: var(--step-text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+.step-chip:hover { background: var(--step-tint); }
+.step-chip:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+.step-chip-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--step-fill);
+    color: #ffffff;
+    font-size: 14px;
+}
+.step-chip[aria-current="step"] { background: var(--step-fill); color: #ffffff; border-color: var(--step-fill); }
+.step-chip[aria-current="step"] .step-chip-num { background: #ffffff; color: var(--step-text); }
+.step-sep { color: #A6B2C4; font-size: 20px; line-height: 1; padding: 0 2px; }
+
+/* เลื่อนไปที่ขั้นตอนแล้วหัวข้อไม่ถูกแถบด้านบนบัง */
+section[data-step] { scroll-margin-top: calc(var(--app-header-h, 0px) + var(--app-banner-h, 0px) + 70px); }
+
+/* ผลลัพธ์ด้านขวาติดอยู่บนจอขณะเลื่อนลงไปแก้ขั้นตอนล่าง ๆ (จอกว้าง) */
+@media (min-width: 1024px) {
+    section[data-step="output"] { align-self: start; }
+    section[data-step="output"][class] {
+        top: calc(var(--app-header-h, 0px) + var(--app-banner-h, 0px) + 66px) !important;
+        max-height: calc(100vh - var(--app-header-h, 0px) - var(--app-banner-h, 0px) - 82px);
+        overflow-y: auto;
+    }
+    /* คอลัมน์ขวาต้องสูงเท่าคอลัมน์ซ้าย ไม่อย่างนั้น sticky เลื่อนตามไม่ได้ */
+    *:has(> section[data-step="output"]) { align-self: stretch !important; }
+}
+
+/* แถบเตือนเวลาเกินอยู่ใต้แถบด้านบนพอดี (เดิมตั้งไว้ 68px ซึ่งเตี้ยกว่าแถบจริง) */
+#globalWarningBanner[class] { top: var(--app-header-h, 68px) !important; }
+
+/* ---------- จอเล็ก (มือถือ): ไม่ให้แถบต่าง ๆ กินพื้นที่จอ ---------- */
+@media (max-width: 639px) {
+    header[class] { position: relative !important; }          /* แถบหัวโหมดไม่ติดค้าง เหลือแค่แถบขั้นตอน */
+    .step-nav {
+        top: var(--app-banner-h, 0px);     /* มือถือ: แถบหัวไม่ติดค้าง แถบขั้นตอนอยู่ใต้แถบเตือน */
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 4px;
+        padding: 8px 0;
+        margin-bottom: 10px;
+    }
+    .step-chip { flex: none; height: 36px; font-size: 14px; padding: 0 12px 0 5px; }
+    .step-chip-num { width: 24px; height: 24px; font-size: 13px; }
+    .step-sep { display: none; }
+    #globalWarningBanner[class] { top: 0 !important; }
+    section[data-step] { scroll-margin-top: 64px; }
+    /* ช่องอัตราส่วนเต็มความกว้าง ไม่ล้นจอ */
+    .header-aspect { flex: 1 1 100% !important; min-width: 0 !important; margin-right: 0 !important; }
+    .header-aspect select { flex: 1 1 auto; min-width: 0; width: 100%; }
+}
+
+/* ---------- การ์ดตัวละครพับเก็บได้ (shared.js) ---------- */
+.char-card.is-collapsed > :not(:first-child) { display: none !important; }
+.char-card.is-collapsed > :first-child { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.char-card { scroll-margin-top: calc(var(--app-header-h, 0px) + 70px); }
+.char-name { font-weight: 700; font-size: 16px; color: var(--step-text, #21272F); }
+.char-toggle {
+    margin-left: auto;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--step-brand, #A6B2C4);
+    background: var(--step-tint, #F5F7FA);
+    color: var(--step-text, #21272F);
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.char-toggle:hover { filter: brightness(0.97); }
+.char-toggle[aria-expanded="true"] { background: #ffffff; }
+.char-toggle:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+@media (max-width: 639px) { .char-toggle { margin-left: 0; width: 100%; } }
+
+/* ---------- บันทึกอัตโนมัติ / บันทึก-เปิดไฟล์ (อยู่ท้ายแถบขั้นตอน) ---------- */
+.step-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.autosave-status { font-size: 13.5px; color: var(--ui-text-muted); white-space: nowrap; }
+.step-tool-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1.5px solid #A6B2C4;
+    background: #ffffff;
+    color: #21272F;
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.step-tool-btn:hover { background: #F5F7FA; }
+.step-tool-btn:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+@media (max-width: 639px) { .step-tools { flex-wrap: nowrap; } .autosave-status { display: none; } }
+
+/* ---------- ปุ่มลบเป็นสีแดง (FIRE) เสมอ ไม่ว่าอยู่ขั้นตอนไหน ---------- */
+button[onclick^="remove"].underline { color: #AD2653 !important; }
+button[onclick^="remove"].underline:hover { color: #6C0E2F !important; }
+button[onclick^="clear"].absolute,
+button[onclick^="removeTimelineRow"] {
+    background-color: #CE3A68 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+}
+button[onclick^="removeTimelineRow"]:hover { background-color: #AD2653 !important; color: #ffffff !important; }
+
+/* =====================================================================
+   กล่องเวลารวม · ปุ่ม Reset · คำเตือนเวลาเกิน — แบบเดียวกันทุกแท็บ
+   (สคริปต์ของแต่ละแท็บเปลี่ยน class ตอนเวลาเกิน จึงกำหนดสีด้วย id + :has แทน)
+   ===================================================================== */
+#headerDurationBox[class] { background: #ffffff !important; border: 1.5px solid #A6B2C4 !important; }
+#headerDurationBox .duration-label { font-size: 14.5px; font-weight: 700; color: #5A6473; white-space: nowrap; }
+#totalDurationText[class] { font-size: 16px !important; font-weight: 800 !important; color: #21272F !important; line-height: 1.3 !important; white-space: nowrap; }
+#headerDurationBox:has(#headerWarningIcon:not(.hidden)) { background: #FEF5EA !important; border-color: #C98A28 !important; }
+#headerDurationBox:has(#headerWarningIcon:not(.hidden)) #totalDurationText { color: #875804 !important; }
+
+.header-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1.5px solid #A6B2C4;
+    color: #21272F;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+.header-reset:hover { background: #FFF4F5; border-color: #CE3A68; color: #AD2653; }
+.header-reset:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+/* คำเตือนใช้สี EARTH (เหลืองอำพัน) */
+.app-warning-banner { background: #FEF5EA; border-bottom: 2px solid #C98A28; box-shadow: 0 4px 12px rgba(33, 39, 47, 0.08); }
+.app-warning-card:not(.hidden) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #FEF5EA;
+    border: 2px solid #C98A28;
+}
+.app-warning-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #FEE9D1;
+    border: 1.5px solid #C98A28;
+    font-size: 20px;
+}
+.app-warning-title { font-size: 16px; font-weight: 700; line-height: 1.4; color: #6A4400; }
+.app-warning-text { font-size: 14.5px; line-height: 1.5; color: #513301; margin-top: 2px; }
+.app-warning-btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 0;
+    background: #A16A06;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.app-warning-btn:hover { background: #875804; }
+
+/* แถบวัดเวลาใน Timeline: ปกติ = เขียว, เกิน = เหลืองอำพัน */
+#timelineProgressBar[class] { background-color: #12B28C !important; border-radius: 999px; }
+#timelineProgressLabel[class] { color: #21272F !important; font-weight: 800 !important; }
+body:has(#globalWarningBanner:not(.hidden)) #timelineProgressBar[class] { background-color: #C98A28 !important; }
+body:has(#globalWarningBanner:not(.hidden)) #timelineProgressLabel[class] { color: #875804 !important; }
+
+/* ---------- อัตราส่วนวิดีโอ: ช่องเดียวที่หัวขั้นที่ 1 (ใช้กับทุกฉาก) ---------- */
+.scene-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--step-tint, #F5F7FA);
+    border: 1px solid var(--step-brand, #A6B2C4);
+}
+.scene-aspect { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--step-text, #21272F); white-space: nowrap; }
+.scene-aspect-hint { font-size: 14px; font-weight: 500; color: #5A6473; }
+.scene-aspect-select { flex: 1 1 300px; max-width: 440px; }
+.scene-max { margin-left: auto; }
+.scene-max select { height: 42px; }
+@media (max-width: 639px) {
+    .scene-aspect-select { flex-basis: 100%; max-width: none; }
+    .scene-max { margin-left: 0; }
+}
+
+/* ---------- กล่องถามก่อนทำ / แถบเลิกทำ / ล็อกผลลัพธ์ (shared.js) ---------- */
+.app-dialog {
+    width: min(440px, calc(100vw - 32px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    background: #ffffff;
+    color: var(--ui-text);
+    box-shadow: 0 20px 60px rgba(33, 39, 47, 0.25);
+}
+.app-dialog::backdrop { background: rgba(33, 39, 47, 0.45); }
+.app-dialog h2 { font-size: 20px; font-weight: 700; line-height: 1.4; margin: 0 0 10px; }
+.app-dialog p, .app-dialog li { font-size: 16px; line-height: 1.6; margin: 0; }
+.app-dialog ul { list-style: disc; margin: 0; padding-left: 22px; }
+.app-dialog .app-dialog-note { margin-top: 10px; font-size: 14.5px; color: var(--ui-text-muted); }
+.app-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.app-dialog-actions button { height: 44px; padding: 0 18px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.app-dialog-actions button:focus-visible, .undo-btn:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+.app-dialog-cancel { background: #ffffff; border: 1.5px solid #A6B2C4; color: #21272F; }
+.app-dialog-ok { background: #3D74D2; border: 1.5px solid #3D74D2; color: #ffffff; }
+.app-dialog-ok.is-danger { background: #CE3A68; border-color: #CE3A68; }
+
+.undo-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px 10px 18px;
+    border-radius: 14px;
+    background: #21272F;
+    color: #ffffff;
+    font-size: 16px;
+    white-space: nowrap;
+    box-shadow: 0 10px 30px rgba(33, 39, 47, 0.3);
+}
+.undo-btn { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #ffffff; color: #21272F; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+.adult-lock { opacity: 0.4; pointer-events: none; user-select: none; }
+
+/* ปุ่มคัดลอก / อัปเดต Prompt ไม่ตกบรรทัด */
+button[onclick^="copyText"], #generatePromptBtn { white-space: nowrap; flex-shrink: 0; }
+
+/* ---------- การ์ดต้อนรับ / ลองตัวอย่าง (shared.js) ---------- */
+.welcome-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border: 1.5px solid #42CDA6;
+    border-radius: 16px;
+    background: #EBFBF5;
+}
+.welcome-card[hidden] { display: none; }
+.welcome-body { flex: 1 1 320px; min-width: 0; }
+.welcome-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: #055B46; }
+.welcome-text { font-size: 15.5px; line-height: 1.55; color: #21272F; margin-top: 2px; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.welcome-actions button { height: 44px; padding: 0 18px; border-radius: 12px; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.welcome-actions button:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
+.welcome-main { background: #058568; border: 1.5px solid #058568; color: #ffffff; }
+.welcome-main:hover { background: #07755B; }
+.welcome-side { background: transparent; border: 1.5px solid transparent; color: #055B46; text-decoration: underline; text-underline-offset: 3px; }
+.welcome-side:hover { background: #D4F6E9; }
+@keyframes resultFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(66, 205, 166, 0); } 30% { box-shadow: 0 0 0 6px rgba(66, 205, 166, 0.55); } }
+section[data-step="output"].is-flash { animation: resultFlash 1.4s ease-out 1; }
+@media (prefers-reduced-motion: reduce) { section[data-step="output"].is-flash { animation: none; outline: 3px solid #42CDA6; } }
+@media (max-width: 639px) {
+    .welcome-card { padding: 14px 16px; }
+    .welcome-actions, .welcome-actions button { width: 100%; }
+}
+
+/* มือถือ: ปุ่มยาวในการ์ดเหตุการณ์ตัดบรรทัดได้ ไม่ล้นจอ */
+@media (max-width: 639px) {
+    button[onclick^="toggleRowSeamlessMotion"] { flex-shrink: 1; max-width: 100%; white-space: normal; }
+}

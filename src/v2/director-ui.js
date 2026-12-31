@@ -1,0 +1,244 @@
+// =====================================================================
+// director-ui.js — การ์ด "ให้ผู้กำกับคิดให้" บนสุดของแท็บเล่าเรื่อง (v2)
+// โหลดหลังโค้ดของแท็บ ก่อน DOMContentLoaded · ใช้ window.__apb จาก shared.js (ดู patches.js)
+// =====================================================================
+var directorNote = null;      // แผนล่าสุด บันทึกและเลิกทำไปพร้อมกับข้อมูลในแท็บ (null = ไม่ได้ใช้ผู้กำกับ)
+
+(function () {
+    const D = window.Director;
+    const OPT = { ...OPTIONS, voices: VOICES_BY_GENDER, genders: GENDERS.map(g => g.val) };
+    const AUTO = 'ให้ผู้กำกับเลือก';
+    let ui = {}, lastOutput = '', lastNote = null, variant = 0;
+
+    const el = (tag, props = {}, ...kids) => {
+        const n = Object.assign(document.createElement(tag), props);
+        n.append(...kids);
+        return n;
+    };
+    // ตัวละครจากปุ่ม "ลองตัวอย่าง" ไม่ใช่ของผู้ใช้ เก็บไว้เฉพาะตัวที่ใส่รูป
+    const existing = () => ({
+        scenes, props,
+        characters: window.__apb.hasOwnWork() ? characters : characters.filter(c => c.faceImageUrl || c.clothesImageUrl),
+    });
+    // สูตรคำนวณเวลาของแท็บดูจำนวนเหตุการณ์ทั้งหมดด้วย จึงสลับรายการให้ชั่วคราวตอนวัด
+    function measure(row, rows) {
+        const keep = timelineRows;
+        timelineRows = rows;
+        try { return calculateRowDuration(row); } finally { timelineRows = keep; }
+    }
+    const readInput = () => ({
+        idea: ui.idea.value, subject: ui.subject.value, type: ui.form.querySelector('input[name="drType"]:checked').value,
+        mood: ui.mood.value, seconds: Number(ui.seconds.value), cast: ui.cast.value, speak: ui.speak.checked, variant,
+    });
+    function hasIdea() {
+        const ok = ui.idea.value.trim() !== '';
+        ui.idea.setAttribute('aria-invalid', String(!ok));
+        ui.error.hidden = ok;
+        if (!ok) ui.idea.focus();
+        return ok;
+    }
+
+    async function usePlan(plan, message) {
+        const apb = window.__apb;
+        if (apb.hasOwnWork() && apb.snapshot() !== lastOutput) {
+            const ok = await askDialog({
+                title: 'ใช้แผนของผู้กำกับแทนข้อมูลที่กรอกไว้?',
+                lines: ['ฉาก ลำดับเหตุการณ์ และบทพูดจะเปลี่ยนตามแผนใหม่', 'ตัวละครที่คุณตั้งชื่อหรือใส่รูปไว้ และรูปฉากกับพร็อพ จะยังอยู่'],
+                note: 'ถ้าไม่ถูกใจ กด "เลิกทำ" ได้ภายใน 20 วินาที',
+                okLabel: 'ใช้แผนนี้',
+            });
+            if (!ok) return false;
+        }
+        const before = apb.capture(true);
+        apb.applyState({ state: { ...plan.state, directorNote: plan.note } });
+        lastOutput = apb.snapshot();
+        apb.saveNow();
+        apb.showUndoBar(before, message);
+        return true;
+    }
+
+    async function directNow(another) {
+        if (!hasIdea()) return;
+        variant = another ? variant + 1 : 0;
+        const input = readInput();
+        const plan = D.direct(input, OPT, existing(), measure);
+        plan.note.input = { ...input };
+        if (await usePlan(plan, another ? 'เปลี่ยนเป็นอีกแบบแล้ว' : 'กำกับให้แล้ว') && !another) {
+            ui.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    // ---------- ส่งให้ AI ----------
+    function toggleAi() {
+        const open = ui.ai.hidden;
+        if (open && !hasIdea()) return;
+        ui.ai.hidden = !open;
+        ui.aiBtn.setAttribute('aria-expanded', String(open));
+        if (open) refreshBrief();
+    }
+    function refreshBrief() {
+        if (!ui.ai.hidden) ui.brief.value = D.buildBrief(readInput(), OPT, existing());
+    }
+    async function useReply() {
+        let plan;
+        const input = readInput();
+        try {
+            plan = D.parseReply(ui.reply.value, input, OPT, existing());
+        } catch (e) {
+            ui.replyError.textContent = e.message;
+            ui.replyError.hidden = false;
+            ui.reply.setAttribute('aria-invalid', 'true');
+            ui.reply.focus();
+            return;
+        }
+        ui.replyError.hidden = true;
+        ui.reply.setAttribute('aria-invalid', 'false');
+        plan.note.input = { ...input };
+        plan.note.replaced = plan.replaced;
+        if (await usePlan(plan, 'ใช้แผนจาก AI แล้ว')) {
+            ui.reply.value = '';
+            ui.ai.hidden = true;
+            ui.aiBtn.setAttribute('aria-expanded', 'false');
+            ui.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    // ---------- แผนการถ่าย ----------
+    function showPlan() {
+        const note = directorNote;
+        ui.result.hidden = !note;
+        if (!note) return;
+        let at = 0;
+        const items = [];
+        for (const row of timelineRows) {
+            const start = at;
+            at = Math.round((at + calculateRowDuration(row)) * 10) / 10;
+            const shot = note.shots.find(s => s.id === row.id);
+            items.push(el('li', {},
+                el('span', { className: 'dr-time', textContent: `${start.toFixed(1)}–${at.toFixed(1)} วิ` }),
+                el('span', { className: 'dr-beat', textContent: shot ? shot.beat : 'เพิ่มเอง' }),
+                el('span', { className: 'dr-why', textContent: shot ? shot.why : 'เหตุการณ์ที่คุณเพิ่มเอง' })));
+        }
+        ui.planTitle.textContent = `แผนการถ่าย: ${note.planName}`;
+        ui.planMeta.textContent = `${note.typeTh} · ${note.moodTh} · ${timelineRows.length} ช็อต · ${at.toFixed(1)} วินาที`;
+        ui.shots.replaceChildren(...items);
+        const hints = [];
+        if (note.source === 'formula' && (D.TYPES[D.understand(note.input).type] || {}).needsAi) hints.push('แนวนี้ใช้โครงเรื่องสำเร็จรูป ถ้าไอเดียมีเหตุการณ์เฉพาะ กด "ส่งให้ AI ช่วยคิด" จะตรงกว่า');
+        if (note.replaced) hints.push(`AI ตอบ ${note.replaced} จุดที่ไม่มีในตัวเลือก ระบบใช้ค่าที่เข้ากับอารมณ์ของเรื่องแทน ลองตรวจอีกครั้ง`);
+        ui.hint.textContent = hints.join(' · ');
+        ui.hint.hidden = !hints.length;
+        ui.again.hidden = note.source !== 'formula';
+        ui.vision.textContent = note.hideVision ? 'ใส่ภาพรวมของผู้กำกับกลับใน Prompt' : 'เอาภาพรวมของผู้กำกับออกจาก Prompt';
+    }
+    function restoreInputs() {
+        if (!directorNote || directorNote === lastNote) return;
+        const i = directorNote.input || {};
+        ui.idea.value = i.idea || '';
+        ui.subject.value = i.subject || '';
+        const radio = [...ui.form.querySelectorAll('input[name="drType"]')].find(r => r.value === (i.type || ''));
+        if (radio) radio.checked = true;
+        ui.mood.value = D.MOODS[i.mood] ? i.mood : '';
+        if (D.SECONDS.includes(i.seconds)) ui.seconds.value = String(i.seconds);
+        if (D.CASTS[i.cast]) ui.cast.value = i.cast;
+        ui.speak.checked = i.speak !== false;
+        variant = i.variant || 0;
+        guessSubject();
+    }
+    function guessSubject() {
+        const guess = D.understand({ idea: ui.idea.value }).subject;
+        ui.subject.placeholder = guess ? `${guess} (เดาจากไอเดีย)` : 'เช่น กาแฟลาเต้';
+    }
+
+    // ใส่หัวข้อภาพรวมหลังย่อหน้าแรกของ prompt
+    const original = generatePrompts;
+    window.generatePrompts = function () {
+        const r = original.apply(this, arguments);
+        if (directorNote && !directorNote.hideVision) {
+            const insert = (id, mark, text) => {
+                const box = document.getElementById(id);
+                const at = box.value.indexOf(mark);
+                if (at >= 0) box.value = box.value.slice(0, at) + text + box.value.slice(at);
+            };
+            insert('enPromptOutput', '\n\n[1. SCENES LIBRARY]', `\n\n${D.visionEn(directorNote)}`);
+            insert('thPromptOutput', '\n\n[1. คลังฉากหลัง', `\n${D.visionTh(directorNote)}`);
+        }
+        if (ui.result) { restoreInputs(); lastNote = directorNote; showPlan(); refreshBrief(); }
+        return r;
+    };
+    // Reset: แผนของผู้กำกับต้องหายไปด้วย
+    const originalReset = resetAllData;
+    window.resetAllData = function () { directorNote = null; clearForm(); return originalReset.apply(this, arguments); };
+    function clearForm() { if (ui.form) { ui.form.reset(); variant = 0; ui.ai.hidden = true; ui.aiBtn.setAttribute('aria-expanded', 'false'); ui.error.hidden = true; ui.idea.setAttribute('aria-invalid', 'false'); guessSubject(); } }
+
+    // ---------- สร้างการ์ด ----------
+    function build() {
+        const field = (label, control, optional) => {
+            control.id = control.id || `dr-${Math.random().toString(36).slice(2, 8)}`;
+            const l = el('label', { className: 'dr-label', htmlFor: control.id, textContent: label });
+            if (optional) l.append(el('span', { className: 'dr-optional', textContent: ' (ไม่บังคับ)' }));
+            return el('div', {}, l, control);
+        };
+        const select = (pairs, value) => {
+            const s = el('select', {}, ...pairs.map(([v, t]) => el('option', { value: v, textContent: t })));
+            [...s.options].forEach(o => { o.defaultSelected = o.value === value; });
+            return s;
+        };
+        const btn = (text, className, onclick) => el('button', { type: 'button', className, textContent: text, onclick });
+
+        ui.idea = el('textarea', { id: 'directorIdea', rows: 2, maxLength: 300, placeholder: 'เช่น ร้านกาแฟเปิดใหม่ อยากให้คนแวะมา' });
+        ui.idea.setAttribute('aria-describedby', 'directorIdeaError');
+        ui.error = el('p', { id: 'directorIdeaError', className: 'dr-error', textContent: 'พิมพ์ไอเดียก่อน สั้น ๆ ก็ได้', hidden: true });
+        const chip = (value, text, checked) => el('label', { className: 'dr-chip' },
+            el('input', { type: 'radio', name: 'drType', value, defaultChecked: checked }), el('span', { textContent: text }));
+        ui.mood = select([['', AUTO], ...Object.entries(D.MOODS).map(([k, m]) => [k, m.th])], '');
+        ui.seconds = select(D.SECONDS.map(s => [String(s), `ไม่เกิน ${s} วินาที`]), '15');
+        ui.cast = select(Object.entries(D.CASTS).map(([k, c]) => [k, c.th]), 'f');
+        ui.subject = el('input', { type: 'text', maxLength: 60, placeholder: 'เช่น กาแฟลาเต้' });
+        ui.speak = el('input', { type: 'checkbox', defaultChecked: true });
+        ui.aiBtn = btn('ส่งให้ AI ช่วยคิด', 'dr-btn', toggleAi);
+        ui.aiBtn.setAttribute('aria-expanded', 'false');
+
+        ui.brief = el('textarea', { id: 'directorBrief', readOnly: true });
+        ui.brief.setAttribute('aria-label', 'โจทย์สำหรับ AI');
+        ui.reply = el('textarea', { id: 'directorReply', placeholder: 'วางคำตอบทั้งหมดของ AI ที่นี่' });
+        ui.reply.setAttribute('aria-label', 'คำตอบของ AI');
+        ui.reply.setAttribute('aria-describedby', 'directorReplyError');
+        ui.replyError = el('p', { id: 'directorReplyError', className: 'dr-error', hidden: true });
+        ui.replyError.setAttribute('role', 'alert');
+        ui.ai = el('div', { className: 'dr-ai', hidden: true }, el('div', { className: 'dr-ai-steps' },
+            el('div', {}, el('h3', { textContent: '1. คัดลอกโจทย์ไปถาม AI' }), el('p', { textContent: 'วางใน ChatGPT, Gemini หรือ Claude ที่คุณใช้อยู่' }), ui.brief,
+                el('div', { className: 'dr-actions' }, btn('คัดลอกโจทย์', 'dr-btn is-main', () => { refreshBrief(); copyText('directorBrief', 'โจทย์'); }))),
+            el('div', {}, el('h3', { textContent: '2. วางคำตอบกลับมา' }), el('p', { textContent: 'ระบบจะกรอกฉาก ตัวละคร และทุกช็อตให้' }), ui.reply, ui.replyError,
+                el('div', { className: 'dr-actions' }, btn('ใช้แผนจาก AI', 'dr-btn is-main', useReply)))));
+
+        ui.planTitle = el('h3');
+        ui.planMeta = el('p', { className: 'dr-meta' });
+        ui.shots = el('ol', { className: 'dr-shots' });
+        ui.hint = el('p', { className: 'dr-hint', hidden: true });
+        ui.again = btn('ขออีกแบบ', 'dr-btn', () => directNow(true));
+        ui.vision = btn('', 'dr-link', () => { directorNote = { ...directorNote, hideVision: !directorNote.hideVision }; generatePrompts(); });
+        ui.result = el('div', { className: 'dr-result', hidden: true }, ui.planTitle, ui.planMeta, ui.hint, ui.shots,
+            el('div', { className: 'dr-actions' }, btn('ดู Prompt ที่ได้', 'dr-btn is-main', () => window.__apb.showResult()), ui.again), ui.vision);
+
+        ui.form = el('form', { autocomplete: 'off', onsubmit: e => e.preventDefault() },
+            field('ไอเดียของคุณ', ui.idea), ui.error,
+            el('fieldset', {}, el('legend', { className: 'dr-label', textContent: 'ประเภทวิดีโอ' }),
+                el('div', { className: 'dr-chips' }, chip('', `✨ ${AUTO}`, true), ...Object.entries(D.TYPES).map(([k, t]) => chip(k, `${t.icon} ${t.th}`, false)))),
+            el('div', { className: 'dr-grid' }, field('อารมณ์', ui.mood), field('ความยาว', ui.seconds), field('ตัวละคร', ui.cast), field('สิ่งที่อยากให้เด่น', ui.subject, true)),
+            el('label', { className: 'dr-check' }, ui.speak, 'มีบทพูดภาษาไทย'),
+            el('div', { className: 'dr-actions' }, btn('กำกับให้เลย', 'dr-btn is-main', () => directNow(false)), ui.aiBtn));
+        ui.form.addEventListener('input', () => {
+            if (ui.idea.value.trim()) { ui.error.hidden = true; ui.idea.setAttribute('aria-invalid', 'false'); }
+            guessSubject();
+            refreshBrief();
+        });
+
+        const card = el('section', { className: 'director', id: 'directorPanel' },
+            el('h2', { id: 'directorTitle', textContent: '🎬 ให้ผู้กำกับคิดให้' }),
+            el('p', { className: 'dr-lead', textContent: 'พิมพ์ไอเดียสั้น ๆ แล้วจะได้ฉาก มุมกล้อง แสง และบทพูดครบทุกขั้น แก้ต่อเองได้' }),
+            ui.form, ui.ai, ui.result);
+        card.setAttribute('aria-labelledby', 'directorTitle');
+        document.querySelector('main').prepend(card);
+    }
+    build();
+})();

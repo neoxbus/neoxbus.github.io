@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="เลือกเรื่อง ตั้งจำนวนตอนและสไตล์ภาพ แล้วคัดลอกบทละครสั้นพร้อมพรอมต์ไปใช้ใน Flow">
+  <title>DramaFlow Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 1. เลือกเรื่อง -->
+  <main class="view" id="viewLibrary" hidden>
+    <header class="topbar">
+      <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8.5 2.4 6.2a1.6 1.6 0 0 1 1.1-2l14.4-3.8a1.6 1.6 0 0 1 2 1.1l.6 2.3z"/></svg></span>
+      <div>
+        <h1 tabindex="-1">ละครสั้น</h1>
+        <p class="page-desc">เลือกแนวเรื่อง หรือประเทศ และจำนวนตอน</p>
+      </div>
+    </header>
+
+    <div class="lib-filters">
+      <input type="search" id="searchInput" class="search" enterkeyhint="search" autocomplete="off"
+             aria-label="ค้นหาเรื่อง" placeholder="ค้นหาชื่อเรื่อง แนว หรือเนื้อเรื่อง">
+      <div class="chips">
+        <select id="genreSelect" class="chip chip-select" aria-label="แนวเรื่อง"></select>
+        <div class="chip-group" id="countryTabs" role="group" aria-label="ประเทศ">
+          <button type="button" class="chip" data-country="all" aria-pressed="true">ทุกประเทศ</button>
+          <button type="button" class="chip" data-country="ไทย" aria-pressed="false">ไทย</button>
+          <button type="button" class="chip" data-country="จีน" aria-pressed="false">จีน</button>
+          <button type="button" class="chip" data-country="เกาหลี" aria-pressed="false">เกาหลี</button>
+          <button type="button" class="chip" data-country="ญี่ปุ่น" aria-pressed="false">ญี่ปุ่น</button>
+          <button type="button" class="chip" data-country="ฝรั่ง" aria-pressed="false">ฝรั่ง</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resume"></div>
+    <div id="storyList"></div>
+  </main>
+
+  <!-- 2. ดูเรื่องและตั้งค่า -->
+  <main class="view view-story" id="viewStory" hidden>
+    <header class="topbar">
+      <button type="button" class="back" data-back="#/">เลือกเรื่องอื่น</button>
+    </header>
+
+    <div class="card step-water story-hero" id="storyHero">
+      <span class="art" id="heroMotif" aria-hidden="true"></span>
+      <div class="story-hero-text">
+        <p class="badge" id="heroKind"></p>
+        <h1 id="heroTitle" tabindex="-1"></h1>
+        <p class="story-alt" id="heroAlt"></p>
+      </div>
+      <section class="story-about" aria-label="เรื่องย่อ">
+        <p class="tagline" id="heroTagline"></p>
+        <p id="heroSynopsis"></p>
+      </section>
+    </div>
+
+    <div class="story-body">
+      <form class="card step-earth settings" id="settingsForm">
+        <fieldset>
+          <legend>จำนวนตอน</legend>
+          <div class="segmented" id="episodeSelectorGroup"></div>
+        </fieldset>
+        <fieldset>
+          <legend>สไตล์ภาพ</legend>
+          <div class="style-grid" id="styleSelectorGroup"></div>
+        </fieldset>
+      </form>
+
+      <section class="card step-wood cast" aria-labelledby="castHeading">
+        <div class="cast-head">
+          <h2 id="castHeading">ตัวละคร</h2>
+          <button type="button" class="link" id="resetNamesBtn">ใช้ชื่อเดิม</button>
+          <button type="button" class="btn btn-quiet" id="randomNamesBtn">สุ่มชื่อใหม่</button>
+        </div>
+        <p class="hint">ใช้พรอมต์ชุดเดิมทุกครั้งที่สร้างภาพ หน้าตาและชุดจะได้เหมือนกันทุกตอน</p>
+        <div class="cast-grid" id="characterGrid"></div>
+      </section>
+
+      <div class="action-bar step-earth">
+        <button type="button" class="btn btn-main" id="generateBtn"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. บทที่สร้างแล้ว -->
+  <main class="view view-script step-metal" id="viewScript" hidden>
+    <header class="topbar">
+      <button type="button" class="back" id="scriptBack">แก้จำนวนตอนหรือสไตล์ภาพ</button>
+    </header>
+
+    <div class="card script-side">
+      <h1 id="scriptTitle" tabindex="-1"></h1>
+      <p class="script-meta" id="scriptMeta"></p>
+
+      <div class="progress">
+        <div class="progress-row">
+          <span id="progressText"></span>
+          <button type="button" class="link" id="resetCopiedBtn">เริ่มนับใหม่</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="export">
+        <button type="button" class="btn btn-quiet" id="copyAllFlowBtn">คัดลอกทุกตอน</button>
+        <button type="button" class="btn btn-quiet" id="downloadTxtBtn">บันทึก .txt</button>
+      </div>
+    </div>
+
+    <div class="script-main">
+      <div class="script-tools">
+        <h2>บททุกตอน</h2>
+        <button type="button" class="link" id="toggleExpandAllBtn"></button>
+      </div>
+      <div id="episodesList"></div>
+      <div class="action-bar step-water">
+        <button type="button" class="btn btn-main" id="copyNextBtn"></button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="src/data.js"></script>
+  <script src="src/generator.js"></script>
+  <script src="src/cast.js"></script>
+  <script src="src/names.js"></script>
+  <script src="src/looks.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
