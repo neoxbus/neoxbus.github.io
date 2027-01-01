@@ -48,6 +48,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-render.js, Facebook logo path: Feather (MIT License), Copyright (c) 2013-present Cole Bemis
+render.js, Facebook and Instagram logo paths: Feather (MIT License), Copyright (c) 2013-present Cole Bemis
 render.js, TikTok and LINE logo paths: Tabler Icons (MIT License), Copyright (c) 2020-present Paweł Kuna
 Both use the MIT License terms printed above.

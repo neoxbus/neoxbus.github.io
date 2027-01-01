@@ -10,6 +10,7 @@ const CONTENT = {
   email: 'neoxbus@gmail.com',
   linkedin: 'https://www.linkedin.com/in/neoxbus/',
   facebook: 'https://www.facebook.com/somsak.chonpathomphikullert',
+  instagram: 'https://www.instagram.com/neoxbus',
   tiktok: 'https://www.tiktok.com/@neoxbus',
   line: 'https://line.me/ti/p/fiZUehdkvE',
 
