@@ -26,14 +26,15 @@ const SiteRender = (() => {
     return each(links, ([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`);
   };
 
-  const worldSwitch = (play) => `
-      <div class="worlds"><span>เวลางาน</span>
+  const worldSwitch = (c, play) => `
+      <div class="world-bar"><div class="worlds"><span>เวลางาน</span>
         <button type="button" role="switch" aria-checked="${play}" aria-label="นอกเวลางาน"><i></i></button>
-        <span>นอกเวลางาน</span></div>`;
+        <span>นอกเวลางาน</span></div>${play ? `
+        <a class="button button-ink" href="./#top" data-flip>${icon('briefcase')}ดูงาน ${esc(c.role.replace(/ Manager$/, ''))}</a>` : ''}</div>`;
 
   const hero = (c, play) => `
     <section class="hero${c.photo ? ' has-photo' : ''}" id="top">
-      ${play || has(c.projects) ? worldSwitch(play) : ''}
+      ${play || has(c.projects) ? worldSwitch(c, play) : ''}
       <h1 class="core" aria-label="${play ? 'Think ahead to play and build' : 'Think ahead to drive impact'}">
         <span class="core-think" aria-hidden="true">THINK AHEAD</span>
         <span class="core-to" aria-hidden="true">TO<i class="thread"></i></span>
@@ -103,7 +104,9 @@ const SiteRender = (() => {
       ${each(c.topics, (t) => `
       <article class="topic">
         <div>${icon('microphone')}<h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
-          <p class="audience"><strong>เหมาะกับ</strong> ${esc(t.audience)}</p></div>
+          <p class="audience"><strong>เหมาะกับ</strong> ${esc(t.audience)}</p>
+          ${t.format ? `<p class="audience"><strong>รูปแบบ</strong> ${esc(t.format)}</p>` : ''}
+          <a class="button" href="${esc(mailto(c.email, c.speakSubject + t.title))}">เชิญบรรยายหัวข้อนี้</a></div>
         <div><h4>ผู้ฟังจะได้</h4><ul>${each(t.takeaways, (x) => `<li>${esc(x)}</li>`)}</ul></div>
       </article>`)}
     </section>` : '');
@@ -137,7 +140,7 @@ const SiteRender = (() => {
       <article class="project${p.image ? '' : ' no-image'}" id="project-${i + 1}">
         ${p.image ? shot(p) : ''}
         <div>${pick(['star', 'calendar', 'video'], i)}<h2>${esc(p.name)}</h2><p class="tagline">${esc(p.tagline)}</p>
-          <p>${esc(p.what)}</p><p>${esc(p.learned)}</p>
+          <p>${esc(p.what)}</p><p class="learned"><strong>ทักษะที่ใช้กับงานได้</strong> ${esc(p.learned)}</p>
           ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
           ${p.link ? `<a class="button" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel || 'เปิดเว็บ')}</a>` : ''}
         </div>

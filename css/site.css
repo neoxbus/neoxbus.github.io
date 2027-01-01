@@ -55,7 +55,9 @@ button { font: inherit; cursor: pointer; }
 .button, .copy, .linkedin, .address > a { display: inline-flex; align-items: center; gap: .6rem; }
 .button { padding: .75rem 1.75rem; border: 2px solid var(--button); border-radius: var(--pill); background: var(--button); color: var(--on-button); font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
 .button-outline { border-color: var(--ink); background: transparent; color: var(--ink); }
-.button:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.button-ink { border-color: var(--ink); background: var(--ink); color: var(--ground); }
+.button-ink:hover { background: transparent; color: var(--ink); }
+.button:not(.button-ink):hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 
 /* ไอคอนเคลื่อนไหว ใช้สีตามตัวอักษรรอบข้าง */
 .ic { display: inline-block; flex: none; width: 1.5em; height: 1.5em; vertical-align: -.35em; }
@@ -67,7 +69,8 @@ button { font: inherit; cursor: pointer; }
 .journey .ic, .topic .ic, .project div > .ic { display: block; margin-bottom: 1rem; }
 
 /* สวิตช์สลับโลก */
-.worlds { display: flex; grid-column: 1 / -1; align-items: center; gap: .9rem; width: fit-content; margin-bottom: 1.5rem; font-size: 1.125rem; font-weight: 600; cursor: pointer; }
+.world-bar { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: .9rem 2rem; margin-bottom: 1.5rem; }
+.worlds { display: flex; align-items: center; gap: .9rem; width: fit-content; font-size: 1.125rem; font-weight: 600; cursor: pointer; }
 .worlds button { position: relative; width: 5rem; height: 2.75rem; padding: 0; border: 2px solid var(--ink); border-radius: var(--pill); background: none; }
 .worlds i { position: absolute; top: .3rem; left: .35rem; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--thread); }
 .worlds button[aria-checked='true'] i { right: .35rem; left: auto; }
@@ -145,6 +148,7 @@ button { font: inherit; cursor: pointer; }
 .topic li::marker { color: var(--link); }
 .audience { margin-top: 1rem; color: var(--soft); }
 .audience strong { color: var(--ink); }
+.topic .button { margin-top: 1.5rem; }
 
 .contact { padding-top: 0; }
 .contact > p { margin-block: .75rem 1.5rem; }
@@ -176,6 +180,8 @@ button { font: inherit; cursor: pointer; }
 .project h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
 .project p { margin-top: .75rem; color: var(--soft); }
 .project .tagline { margin-top: 0; color: var(--ink); font-size: 1.1875rem; }
+.project .learned { margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--icon-box); background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.project .learned strong { display: block; color: var(--link); }
 .project .note { color: var(--link); }
 .project .button { margin-top: 1.5rem; }
 

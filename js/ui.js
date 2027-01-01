@@ -104,7 +104,7 @@
   if (why) {
     try { history.replaceState(null, '', PAGES.playground.file); } catch { /* ใช้ URL เดิม */ }
     show('playground');
-    $('.worlds').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิดด้านนี้ให้ก่อน กดสวิตช์เพื่อดูงาน ${SiteRender.esc(CONTENT.role.replace(/ Manager$/, ''))}</p>`);
+    $('.world-bar').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิดด้านนอกเวลางานให้ก่อน</p>`);
   } else {
     show(page);
   }
