@@ -1,7 +1,7 @@
 /* สองโลก: เวลางาน = โทนดิน, นอกเวลางาน (.playground) = โทนเขียวไม้, สีแดงไฟเชื่อมทั้งสองโลก */
 :root {
   --core: 'Archivo', 'Arial Narrow', Impact, sans-serif;
-  --body: 'Anuphan', 'Leelawadee UI', 'Thonburi', 'Noto Sans Thai', sans-serif;
+  --body: 'IBM Plex Sans Thai Looped', 'Leelawadee', 'Thonburi', 'Noto Sans Thai Looped', sans-serif;
   --gap: clamp(1.25rem, 4vw, 4rem);
   --pill: 99rem;
   --panel: clamp(1.5rem, 3vw, 2.75rem);
@@ -49,7 +49,8 @@ button { font: inherit; cursor: pointer; }
 #menu a { display: block; padding-block: .5rem; color: var(--ink); text-decoration: none; }
 #menu a:hover { color: var(--link); text-decoration: underline; }
 .menu-button { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; color: var(--ink); }
-.menu-button { display: none; padding-inline: .5rem; font-weight: 600; }
+.menu-button { display: none; flex: none; padding-inline: .5rem; font-weight: 600; white-space: nowrap; }
+.button, .copy, .worlds span { white-space: nowrap; }
 
 /* ปุ่ม */
 .invites { display: flex; flex-wrap: wrap; gap: .75rem; }
