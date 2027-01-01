@@ -39,6 +39,7 @@
     document.title = PAGES[page].title;
     $('meta[name="theme-color"]').content = PAGES[page].color;
     window.SiteIcons?.start();
+    window.SiteLive?.start();
   }
 
   // โลกใหม่แผ่เป็นวงกลมจากจุดที่กด

@@ -128,7 +128,7 @@ const SiteRender = (() => {
       <div><h2>${esc(c.peekTitle)}</h2><p>${esc(c.peekText)}</p>
         <a class="button" href="playground.html" data-flip>${icon('zap')}ไปนอกเวลางาน</a></div>
       <div class="stack">${each(c.projects.filter((p) => p.image).slice(0, 3), (p) => `
-        <figure><img src="${esc(p.image)}" alt="" loading="lazy"><figcaption>${esc(p.name)}</figcaption></figure>`)}
+        <figure><img${p.cropLeft ? ' class="crop-left"' : ''} src="${esc(p.image)}" alt="" loading="lazy"><figcaption>${esc(p.name)}</figcaption></figure>`)}
       </div>
     </div></section>` : '');
 
@@ -147,7 +147,7 @@ const SiteRender = (() => {
   // กดที่ภาพได้ด้วย แต่ข้ามตอนใช้คีย์บอร์ด เพราะมีปุ่มไปที่เดียวกันอยู่ข้างๆ
   const shot = (p) => {
     const img = `<img src="${esc(p.image)}" alt="${esc(p.imageAlt)}">`;
-    return p.link ? `<a class="shot" href="${esc(p.link)}" target="_blank" rel="noopener" tabindex="-1">${img}</a>` : `<div class="shot">${img}</div>`;
+    return p.link ? `<a class="shot"${p.live ? ' data-live' : ''} href="${esc(p.link)}" target="_blank" rel="noopener" tabindex="-1">${img}</a>` : `<div class="shot">${img}</div>`;
   };
 
   const home = (c) => `<main id="main">${hero(c, false)}${highlights(c)}${think(c)}${to(c)}${impact(c)}${speaking(c)}${peek(c)}${contact(c)}</main>${footer(c)}`;

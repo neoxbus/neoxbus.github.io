@@ -160,6 +160,7 @@ button { font: inherit; cursor: pointer; }
 .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .stack figure { margin: 0; }
 .stack img { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: clamp(1.5rem, 3vw, 2.5rem) .75rem; object-fit: cover; object-position: 50% 0; }
+.stack .crop-left { object-position: 0 0; }
 .stack figcaption { margin-top: .5rem; }
 
 /* นอกเวลางาน */
@@ -167,7 +168,10 @@ button { font: inherit; cursor: pointer; }
 .projects { padding-bottom: clamp(4rem, 9vw, 8rem); }
 .project { display: grid; grid-template-columns: 1.7fr 1fr; align-items: center; gap: 1.5rem var(--gap); padding-block: clamp(2rem, 5vw, 4rem); border-top: 1px solid var(--line); }
 .project.no-image { grid-template-columns: minmax(0, 40rem); }
-.shot { display: block; border-radius: var(--card); }
+.shot { position: relative; display: block; overflow: hidden; border-radius: var(--card); }
+/* สูงกว่ากรอบ เพื่อให้แถบปุ่มด้านล่างของเว็บที่ฝังพ้นภาพ */
+.shot iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 1100px; border: 0; transform: scale(var(--live-scale, .5)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.shot.is-live iframe { opacity: 1; }
 .project img { display: block; width: 100%; border-radius: var(--card); aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
 .project h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
 .project p { margin-top: .75rem; color: var(--soft); }

@@ -157,6 +157,8 @@ const CONTENT = {
       note: '',
       link: 'https://chinese-calendar-pied.vercel.app/',
       linkLabel: 'เปิดปฏิทินจีน',
+      // true = แสดงหน้าเว็บจริงของวันที่เปิดแทนภาพนิ่ง ภาพนิ่งยังใช้ตอนเว็บนั้นเปิดไม่ได้
+      live: true,
       image: 'images/chinese-calendar.jpg',
       imageAlt: 'ปฏิทินจีนแบบฉีก แสดงวันที่ สิ่งที่ควรทำ สิ่งที่ควรเลี่ยง และยามมงคล',
     },
@@ -168,8 +170,10 @@ const CONTENT = {
       note: '',
       link: 'https://ai-video-prompt-builder.vercel.app/',
       linkLabel: 'เปิด AI Video Prompt',
-      image: 'images/ai-video-prompt.jpg',
-      imageAlt: 'ช่องพิมพ์ไอเดียวิดีโอ พร้อมตัวเลือกประเภท อารมณ์ และความยาว',
+      image: 'images/ai-video-prompt-modes.jpg',
+      // ภาพเล็กในหน้าเวลางานตัดจากด้านซ้าย ให้เห็นชื่อเว็บ
+      cropLeft: true,
+      imageAlt: 'หน้าแรกของ AI Video Prompt Builder มี 4 เรื่องให้เลือก คือ เล่าเรื่องหลายฉาก แฟชั่นชุดว่ายน้ำ ลุคบุ๊กและสัตว์ และละครสั้นเป็นตอน พร้อมช่องพิมพ์ไอเดีย',
     },
   ],
 };
