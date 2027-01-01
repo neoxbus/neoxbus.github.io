@@ -71,6 +71,7 @@ button { font: inherit; cursor: pointer; }
 .worlds button { position: relative; width: 5rem; height: 2.75rem; padding: 0; border: 2px solid var(--ink); border-radius: var(--pill); background: none; }
 .worlds i { position: absolute; top: .3rem; left: .35rem; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--thread); }
 .worlds button[aria-checked='true'] i { right: .35rem; left: auto; }
+.why { grid-column: 1 / -1; margin: -.5rem 0 1.5rem; color: var(--soft); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* เปิดหน้า: เส้นจาก TO พาไปถึง DRIVE IMPACT */
@@ -92,6 +93,8 @@ button { font: inherit; cursor: pointer; }
   .has-photo .core { font-size: min((88vw - 20rem) / 6, 9.25rem); align-self: end; }
   .playground .has-photo .core { font-size: min((88vw - 20rem) / 5.2, 10.75rem); }
   .has-photo .portrait { grid-column: 2; grid-row: 2 / 4; height: 100%; max-height: 40rem; }
+  .why { grid-row: 2; }
+  .has-photo .why ~ .portrait { grid-row: 3 / 5; }
 }
 
 .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem var(--gap); }

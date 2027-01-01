@@ -9,6 +9,12 @@
   };
   let page = app.dataset.page;
 
+  // ผู้ชมที่เคยกดสวิตช์แล้ว ให้ใช้โลกที่เขาเลือกจนกว่าจะปิดแท็บ
+  const choice = {
+    made: () => { try { return sessionStorage.getItem('world-chosen') === 'yes'; } catch { return false; } },
+    save: () => { try { sessionStorage.setItem('world-chosen', 'yes'); } catch { /* จำไม่ได้ก็ยังสลับได้ */ } },
+  };
+
   $('.brand').insertAdjacentText('beforeend', CONTENT.name);
 
   const menu = $('#menu');
@@ -41,6 +47,7 @@
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     const next = page === 'home' ? 'playground' : 'home';
+    choice.save();
     const change = () => {
       // เปิดจากไฟล์ในเครื่องเปลี่ยน URL ไม่ได้ แต่ยังสลับโลกได้
       try { history.pushState(null, '', PAGES[next].file); } catch { /* ใช้ URL เดิม */ }
@@ -89,6 +96,15 @@
     if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
-  show(page);
+  // เปิดหน้าแรกนอกเวลางาน ให้เริ่มที่โลกนอกเวลางาน ยกเว้นลิงก์ที่เจาะจงส่วน เช่น /#top หรือ /#impact
+  const why = page === 'home' && !location.hash && !choice.made() && CONTENT.projects?.length
+    ? SiteClock.offHours(CONTENT) : '';
+  if (why) {
+    try { history.replaceState(null, '', PAGES.playground.file); } catch { /* ใช้ URL เดิม */ }
+    show('playground');
+    $('.worlds').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิดด้านนี้ให้ก่อน กดสวิตช์เพื่อดูงาน ${SiteRender.esc(CONTENT.role.replace(/ Manager$/, ''))}</p>`);
+  } else {
+    show(page);
+  }
   toHash();
 })();
