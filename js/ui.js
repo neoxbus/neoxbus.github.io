@@ -1,0 +1,94 @@
+/* เติมเนื้อหาลงหน้า สลับสองโลก และดูแลเมนูกับปุ่มคัดลอกอีเมล */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const PAGES = {
+    home: { file: './', title: `${CONTENT.name} | ${CONTENT.role}`, color: '#ecdfc2' },
+    playground: { file: 'playground.html', title: `นอกเวลางาน | ${CONTENT.name}`, color: '#0e3a2d' },
+  };
+  let page = app.dataset.page;
+
+  $('.brand').insertAdjacentText('beforeend', CONTENT.name);
+
+  const menu = $('#menu');
+  const menuButton = $('.menu-button');
+  const setOpen = (open) => {
+    menu.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.textContent = open ? 'ปิด' : 'เมนู';
+  };
+  menuButton.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); menuButton.focus(); }
+  });
+
+  function show(next) {
+    page = next;
+    app.innerHTML = SiteRender[page](CONTENT);
+    menu.innerHTML = SiteRender.nav(CONTENT, page);
+    setOpen(false);
+    document.body.classList.toggle('playground', page === 'playground');
+    document.title = PAGES[page].title;
+    $('meta[name="theme-color"]').content = PAGES[page].color;
+    window.SiteIcons?.start();
+  }
+
+  // โลกใหม่แผ่เป็นวงกลมจากจุดที่กด
+  function flip(from) {
+    const box = from.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const next = page === 'home' ? 'playground' : 'home';
+    const change = () => {
+      // เปิดจากไฟล์ในเครื่องเปลี่ยน URL ไม่ได้ แต่ยังสลับโลกได้
+      try { history.pushState(null, '', PAGES[next].file); } catch { /* ใช้ URL เดิม */ }
+      show(next);
+      scrollTo({ top: 0, behavior: 'instant' });
+      $('.worlds button')?.focus({ preventScroll: true });
+    };
+    if (calm.matches || !document.startViewTransition) { change(); return; }
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(change).ready.then(() => document.documentElement.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.6, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {});
+  }
+
+  async function copyEmail(button) {
+    const label = button.querySelector('[aria-live]');
+    const original = (button.dataset.label ||= label.textContent);
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      label.textContent = 'คัดลอกแล้ว';
+    } catch {
+      label.textContent = 'คัดลอกไม่ได้ กรุณาเลือกข้อความอีเมลเอง';
+    }
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { label.textContent = original; }, 2500);
+  }
+
+  app.addEventListener('click', (e) => {
+    const worlds = e.target.closest('.worlds');
+    const link = e.target.closest('[data-flip]');
+    const copy = e.target.closest('[data-copy]');
+    if (worlds) flip(worlds.querySelector('button'));
+    else if (link && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); flip(link); }
+    else if (copy) copyEmail(copy);
+  });
+
+  // ย้อนกลับหรือไปข้างหน้าแล้วต้องได้โลกที่ตรงกับ URL
+  addEventListener('popstate', () => {
+    const next = /\/playground(\.html)?$/.test(location.pathname) ? 'playground' : 'home';
+    if (location.protocol !== 'file:' && next !== page) { show(next); toHash(); }
+  });
+
+  // เนื้อหาถูกเติมหลังเปิดหน้า จึงต้องเลื่อนไปยังส่วนที่ลิงก์ระบุเอง
+  function toHash() {
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  show(page);
+  toHash();
+})();
