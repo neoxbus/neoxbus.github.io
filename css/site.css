@@ -30,6 +30,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.75 var(--body); overflow-wrap: break-word; }
 h1, h2, h3, h4, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 h2, h3, h4 { font-family: var(--head); font-weight: var(--head-weight); line-height: 1.4; text-wrap: balance; }
+.ph { display: inline-block; }
 p, dd, li { text-wrap: pretty; }
 a { color: var(--link); text-underline-offset: .25em; }
 button { font: inherit; cursor: pointer; }
@@ -137,6 +138,9 @@ button { font: inherit; cursor: pointer; }
 .cases { display: grid; gap: 1rem; }
 .cases article { display: grid; grid-template-columns: 1fr 2.6fr; gap: 1.25rem var(--gap); padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--card); background: var(--impact-card); }
 .cases h3 { font-size: 1.5rem; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); }
+.ask p { font-family: var(--head); font-weight: var(--head-weight); font-size: clamp(1.375rem, 2.5vw, 1.75rem); line-height: 1.4; }
+.ask .button:hover { background: var(--on-impact); border-color: var(--on-impact); color: var(--impact); }
 .cases dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
 .cases dt { color: var(--on-impact-soft); font-size: .9375rem; }
 .cases .result dd { font-weight: 600; }

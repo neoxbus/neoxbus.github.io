@@ -3,6 +3,8 @@ const SiteRender = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
+  // ภาษาไทยเว้นวรรคระหว่างวลี หัวข้อจึงขึ้นบรรทัดใหม่ที่วรรคก่อน ไม่ตัดกลางวลี
+  const phrases = (s) => esc(s).split(' ').map((w) => `<span class="ph">${w}</span>`).join(' ');
   const has = (list) => Array.isArray(list) && list.length > 0;
   const each = (list, fn) => (list || []).map(fn).join('');
   const mailto = (email, subject) => `mailto:${email}?subject=${encodeURIComponent(subject)}`;
@@ -13,8 +15,8 @@ const SiteRender = (() => {
 
   const invites = (c) => `
     <div class="invites">
-      <a class="button" href="${esc(mailto(c.email, c.workSubject))}">${icon('briefcase')}ชวนร่วมงาน</a>
-      <a class="button button-outline" href="${esc(mailto(c.email, c.speakSubject))}">${icon('microphone')}เชิญบรรยาย</a>
+      <a class="button" href="${esc(mailto(c.email, c.workSubject))}">${icon('briefcase')}${esc(c.workLabel)}</a>
+      <a class="button button-outline" href="${esc(mailto(c.email, c.speakSubject))}">${icon('microphone')}${esc(c.speakLabel)}</a>
     </div>`;
 
   const nav = (c, page = 'home') => {
@@ -42,9 +44,9 @@ const SiteRender = (() => {
       </h1>
       ${c.photo ? `<img class="portrait" src="${esc(c.photo)}" alt="ภาพถ่ายของ ${esc(c.name)}">` : ''}
       <div class="intro">
-        <p class="who"><strong>${esc(c.name)}</strong><span>${esc(c.role)}, ${esc(c.company)}</span></p>
+        <p class="who"><strong>${esc(c.name)}</strong><span>${esc(play && c.playgroundRole ? c.playgroundRole : `${c.role}, ${c.company}`)}</span></p>
         <div><p class="bio">${esc(play ? c.playgroundText : c.bio)}</p>${play
-          ? `<div class="invites"><a class="button" href="#project-1">${icon('zap')}ลองเล่นผลงาน</a></div>` : invites(c)}</div>
+          ? `<div class="invites"><a class="button" href="#project-1">${icon('zap')}${esc(c.playLabel)}</a></div>` : invites(c)}</div>
       </div>
     </section>`;
 
@@ -55,7 +57,7 @@ const SiteRender = (() => {
 
   const chapterHead = (word, title, text) => `
       <header class="chapter-head">
-        <h2><span class="word" lang="en">${word}</span> <span class="chapter-title">${esc(title)}</span></h2>
+        <h2><span class="word" lang="en">${word}</span> <span class="chapter-title">${phrases(title)}</span></h2>
         ${text ? `<p>${esc(text)}</p>` : ''}
       </header>`;
 
@@ -63,7 +65,7 @@ const SiteRender = (() => {
     <section class="chapter wrap" id="think">
       ${chapterHead('THINK AHEAD', c.thinkTitle)}
       <div class="principles with-icons">${each(c.principles, (p, i) => `
-        <article>${pick(['activity', 'target', 'user-check'], i)}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`)}
+        <article>${pick(['activity', 'target', 'user-check'], i)}<h3>${phrases(p.title)}</h3><p>${esc(p.text)}</p></article>`)}
       </div>
     </section>`;
 
@@ -75,7 +77,7 @@ const SiteRender = (() => {
           <p class="ai"><strong>AI ช่วย</strong> ${esc(s.ai)}</p></li>`)}
       </ol>
       ${has(c.coaching) ? `<div class="coaching">
-        <div><h3>${esc(c.coachingTitle)}</h3><p>${esc(c.coachingText)}</p></div>
+        <div><h3>${phrases(c.coachingTitle)}</h3><p>${esc(c.coachingText)}</p></div>
         <dl>${each(c.coaching, (k, i) => `<div><dt>${pick(['headphones', 'users', 'bookmark'], i)}${esc(k.title)}</dt><dd>${esc(k.text)}</dd></div>`)}</dl>
       </div>` : ''}
     </section>`;
@@ -86,12 +88,13 @@ const SiteRender = (() => {
       ${has(c.cases) ? `
       ${c.casesAreExamples ? `<p class="cases-note">${esc(c.casesNote)}</p>` : ''}
       <div class="cases">${each(c.cases, (k) => `
-        <article><h3>${esc(k.title)}</h3><dl>
+        <article><h3>${phrases(k.title)}</h3><dl>
           <div><dt>ปัญหา</dt><dd>${esc(k.problem)}</dd></div>
           <div><dt>วิธีดูแล</dt><dd>${esc(k.action)}</dd></div>
           <div class="result"><dt>${c.casesAreExamples ? 'ผลที่มุ่งให้เกิด' : 'ผลลัพธ์'}</dt><dd>${esc(k.result)}</dd></div>
         </dl></article>`)}
-      </div>` : `
+      </div>
+      <div class="ask"><p>${esc(c.askTitle)}</p><a class="button" href="${esc(mailto(c.email, c.askSubject))}">${esc(c.askLabel)}</a></div>` : `
       <p class="cases-note">เป้าหมายที่ใช้กำหนดทิศทางการทำงาน</p>
       <div class="principles">${each(c.goals, (g) => `
         <article><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p></article>`)}
@@ -113,7 +116,7 @@ const SiteRender = (() => {
 
   const contact = (c) => `
     <section class="chapter wrap contact" id="contact">
-      <h2 class="plain-title">${esc(c.contactTitle)}</h2>
+      <h2 class="plain-title">${phrases(c.contactTitle)}</h2>
       <p>${esc(c.contactText)}</p>
       ${invites(c)}
       <p class="address"><a href="mailto:${esc(c.email)}">${icon('mail')}${esc(c.email)}</a>
@@ -128,8 +131,8 @@ const SiteRender = (() => {
 
   const peek = (c) => (has(c.projects) ? `
     <section class="peek"><div class="wrap">
-      <div><h2>${esc(c.peekTitle)}</h2><p>${esc(c.peekText)}</p>
-        <a class="button" href="playground.html" data-flip>${icon('zap')}ไปนอกเวลางาน</a></div>
+      <div><h2>${phrases(c.peekTitle)}</h2><p>${esc(c.peekText)}</p>
+        <a class="button" href="playground.html" data-flip>${icon('zap')}${esc(c.peekLabel)}</a></div>
       <div class="stack">${each(c.projects.filter((p) => p.image).slice(0, 3), (p) => `
         <figure><img${p.cropLeft ? ' class="crop-left"' : ''} src="${esc(p.image)}" alt="" loading="lazy"><figcaption>${esc(p.name)}</figcaption></figure>`)}
       </div>
