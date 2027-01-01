@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const D = require('./director.js');
+const { EXAMPLES, pickExample } = require('./director-examples.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'general.html'), 'utf8');
 const between = (a, b) => { const i = html.indexOf(a); return html.slice(i, html.indexOf(b, i)); };
@@ -180,4 +181,31 @@ test('ช็อตที่ออกแบบไว้หลายคนเป�
     const beats = cast => D.direct({ idea: 'x', type: 'food', cast, seconds: 15 }, O, blank, measure).note.shots.map(s => s.beat);
     assert(beats('f').includes('ดื่มด่ำ') && !beats('f').includes('แบ่งกัน'));
     assert(beats('fm').includes('แบ่งกัน'));
+});
+
+test('ตัวอย่างทุกเรื่อง ผู้กำกับอ่านประเภท อารมณ์ และสิ่งที่เด่นได้ตรง', () => {
+    for (const e of EXAMPLES) {
+        const u = D.understand({ idea: e.idea });
+        assert.deepEqual([u.type, u.mood, u.subject], [e.type, e.mood, e.subject], e.idea);
+        for (const seconds of D.SECONDS) {
+            const { state } = D.direct({ idea: e.idea, cast: e.cast, variant: e.variant, seconds }, O, blank, measure);
+            checkValid(state);
+            assert(total(state.timelineRows) <= seconds, e.idea);
+        }
+    }
+    assert.deepEqual(new Set(EXAMPLES.map(e => e.type)), new Set(Object.keys(D.TYPES)));
+    assert.deepEqual(new Set(EXAMPLES.map(e => e.mood)), new Set(Object.keys(D.MOODS)));
+    assert.deepEqual(new Set(EXAMPLES.map(e => e.cast)), new Set(Object.keys(D.CASTS)));
+    const plans = EXAMPLES.map(e => JSON.stringify(D.direct({ idea: e.idea, cast: e.cast, variant: e.variant }, O, blank, measure).state));
+    assert.equal(new Set(plans).size, EXAMPLES.length);
+});
+
+test('สุ่มตัวอย่างครบทุกเรื่องก่อนวนซ้ำ และไม่ได้ประเภทเดิมติดกัน', () => {
+    for (let round = 0; round < 200; round++) {
+        const seen = [];
+        const got = Array.from({ length: EXAMPLES.length * 2 }, () => pickExample(seen));
+        assert.equal(new Set(got.slice(0, EXAMPLES.length)).size, EXAMPLES.length);
+        assert.equal(new Set(got.slice(EXAMPLES.length)).size, EXAMPLES.length);
+        got.forEach((e, i) => { if (i) assert.notEqual(e.type, got[i - 1].type); });
+    }
 });

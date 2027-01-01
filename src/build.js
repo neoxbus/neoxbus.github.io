@@ -32,8 +32,8 @@ const USE_CDN = process.argv.includes('--cdn');
 
 // v2: ไฟล์ร่วมถูกแก้เฉพาะสำเนาในหน่วยความจำ (รายการใน v2/patches.js)
 const patches = V2 ? require('./v2/patches.js') : {};
-function read(f) {
-    let text = fs.readFileSync(path.join(SRC, f), 'utf8');
+const read = f => patched(f, fs.readFileSync(path.join(SRC, f), 'utf8'));
+function patched(f, text) {
     if (!patches[f]) return text;
     text = text.replace(/\r\n/g, '\n');
     for (const [from, to] of patches[f]) {
@@ -42,18 +42,19 @@ function read(f) {
     }
     return text;
 }
-// การ์ดผู้กำกับอยู่ท้ายหน้าแท็บเล่าเรื่อง (ต้องโหลดหลังโค้ดของแท็บ)
-function addDirector(html) {
+// การ์ดผู้กำกับอยู่ท้ายหน้าของแต่ละแท็บ (ต้องโหลดหลังโค้ดของแท็บ)
+const DIRECTOR = { general: [], fashion: ['director-tabs.js', 'director-fashion.js'], omni: ['director-tabs.js', 'director-omni.js'] };
+function addDirector(html, mode) {
     const part = f => {
         const code = read(`v2/${f}`);
         if (/<\/(script|style)/i.test(code)) throw new Error(`v2/${f} must not contain a closing tag`);
         return code;
     };
     const at = html.lastIndexOf('</body>');
-    if (at < 0) throw new Error('general.html: missing </body>');
+    if (at < 0) throw new Error(`${mode}.html: missing </body>`);
     return html.slice(0, at)
         + `<style id="director-css">\n${part('director.css')}\n</style>\n`
-        + ['director.js', 'director-ui.js'].map(f => `<script data-src="v2/${f}">\n${part(f)}\n</script>\n`).join('')
+        + ['director.js', 'director-examples.js', ...DIRECTOR[mode], 'director-ui.js'].map(f => `<script data-src="v2/${f}">\n${part(f)}\n</script>\n`).join('')
         + html.slice(at);
 }
 const theme = read('theme.css');
@@ -102,20 +103,22 @@ function inline(html, mode, tailwindCss) {
 // DramaFlow: ฝัง styles.css และ src/*.js ลงในหน้าเดียว ไม่แก้ไฟล์ต้นฉบับ
 function buildDrama() {
     if (!fs.existsSync(path.join(DRAMA, 'index.html'))) throw new Error(`ไม่พบโฟลเดอร์ DramaFlow ที่ ${DRAMA}`);
-    const file = f => fs.readFileSync(path.join(DRAMA, f), 'utf8');
+    const file = f => patched(`dramaflow/${f}`, fs.readFileSync(path.join(DRAMA, f), 'utf8'));
     let html = file('index.html');
     const link = '<link rel="stylesheet" href="styles.css">';
     if (!html.includes(link)) throw new Error(`DramaFlow/index.html: missing ${link}`);
     html = html.replace(link, () => `<style>\n${file('styles.css')}\n</style>`);
     let hasApp = false;
     html = html.replace(/<script src="(src\/[\w-]+\.js)"><\/script>/g, (_, f) => {
-        let code = file(f);
+        let code = file(f), before = '';
         if (/<\/script/i.test(code)) throw new Error(`DramaFlow/${f} must not contain "</script"`);
         if (f === 'src/app.js') {
             hasApp = true;
+            // v2: ต้องเขียนทับ DramaGenerator ก่อน app.js หยิบไปใช้
+            if (V2) before = ['drama-scenes.js', 'drama-director.js'].map(s => `<script data-src="v2/${s}">\n${read(`v2/${s}`)}\n</script>\n`).join('');
             code = `${read('drama-router.js')}\n(function (location, history) {\n${code}\n})(window.dramaLocation, window.dramaHistory);`;
         }
-        return `<script data-src="DramaFlow/${f}">\n${code}\n</script>`;
+        return `${before}<script data-src="DramaFlow/${f}">\n${code}\n</script>`;
     });
     if (!hasApp) throw new Error('DramaFlow/index.html: missing src/app.js');
     if (/<script[^>]+\ssrc=|<link rel="stylesheet" href="(?!https:)/.test(html)) throw new Error('DramaFlow/index.html: มีไฟล์ที่ยังไม่ได้ฝัง');
@@ -138,7 +141,7 @@ async function buildMode(mode) {
         }
     }
     const html = inline(read(`${mode}.html`), mode, css);
-    return toBlock(mode, V2 && mode === 'general' ? addDirector(html) : html);
+    return toBlock(mode, V2 ? addDirector(html, mode) : html);
 }
 
 (async () => {

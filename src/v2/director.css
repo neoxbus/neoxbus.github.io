@@ -1,6 +1,8 @@
 /* การ์ดผู้กำกับ (v2) — ใช้สีหมึกเข้ม ไม่ซ้ำกับสีประจำขั้นตอนทั้ง 5 */
 .director { background: var(--ui-card); border: 1.5px solid var(--ui-text); border-radius: 18px; padding: 20px 22px; margin-bottom: 24px; }
 .director h2 { font-size: 21px; font-weight: 700; line-height: 1.35; color: var(--ui-text); }
+.dr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.dr-example { min-height: 44px; padding: 6px 16px; white-space: nowrap; }
 .director p, .director li, .director label, .director legend { font-size: 15.5px; line-height: 1.55; }
 .director .dr-lead { color: var(--ui-text-muted); margin: 2px 0 14px; }
 .director .dr-label { display: block; font-weight: 700; margin-bottom: 6px; color: var(--ui-text); }
@@ -56,3 +58,9 @@
     .dr-actions .dr-btn { flex: 1 1 100%; }
 }
 @media (max-width: 420px) { .dr-grid { grid-template-columns: 1fr; } .dr-chip span { padding: 0 11px; } }
+@media (max-width: 480px) {
+    .undo-bar { box-sizing: border-box; width: calc(100vw - 24px); max-width: none; white-space: normal; justify-content: space-between; }
+    .undo-bar > span { min-width: 0; white-space: normal; line-height: 1.45; }
+    .undo-bar .undo-btn { flex: none; }
+    .dr-head { margin-bottom: 6px; }
+}

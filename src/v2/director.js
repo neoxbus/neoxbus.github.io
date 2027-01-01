@@ -313,14 +313,15 @@
     const clean = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 
     // ---------- อ่านไอเดีย ----------
-    function guessSubject(idea) {
+    function namedSubject(idea) {
         const m = idea.match(/(?:เปิดตัว|โปรโมต|โปรโมท|โฆษณา|รีวิว|แกะกล่อง|สอนทำ|วิธีทำ|เมนู|ขาย)\s*([^\s,.!?]+)/);
         if (m) {
             const cut = m[1].split(/ให้|สำหรับ|เพื่อ|โดย|ราคา|แบบ/)[0].replace(/^(ร้าน|สินค้า|แบรนด์|เมนู)(?=.)/, '');
             if (cut.length >= 2 && cut.length <= 25) return cut;
         }
-        return /กาแฟ|คาเฟ่/.test(idea) ? 'กาแฟ' : '';
+        return '';
     }
+    const guessSubject = idea => namedSubject(idea) || (/กาแฟ|คาเฟ่/.test(idea) ? 'กาแฟ' : '');
     function understand(input) {
         const idea = clean(input.idea, 300);
         const match = (table, fallback) => (table.find(([, re]) => re.test(idea)) || [fallback])[0];
@@ -681,7 +682,8 @@
         return out;
     }
 
-    const api = { TYPES, MOODS, CASTS, SECONDS, understand, direct, buildBrief, parseReply, visionEn, visionTh };
+    const api = { TYPES, MOODS, CASTS, SECONDS, understand, direct, buildBrief, parseReply, visionEn, visionTh,
+        kit: { clean, extractJson, label, pick, flat, voiceFor, namedSubject, NAMES, MOOD_WORDS } };      // ใช้ต่อใน director-tabs.js
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.Director = api;
 })(typeof window !== 'undefined' ? window : globalThis);
