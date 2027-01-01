@@ -97,7 +97,8 @@
   }
 
   // เปิดหน้าแรกนอกเวลางาน ให้เริ่มที่โลกนอกเวลางาน ยกเว้นลิงก์ที่เจาะจงส่วน เช่น /#top หรือ /#impact
-  const why = page === 'home' && !location.hash && !choice.made() && CONTENT.projects?.length
+  // เช็ก typeof เผื่อหน้าเก่าในแคชยังไม่โหลด clock.js
+  const why = typeof SiteClock !== 'undefined' && page === 'home' && !location.hash && !choice.made() && CONTENT.projects?.length
     ? SiteClock.offHours(CONTENT) : '';
   if (why) {
     try { history.replaceState(null, '', PAGES.playground.file); } catch { /* ใช้ URL เดิม */ }
