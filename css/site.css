@@ -53,7 +53,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ปุ่ม */
 .invites { display: flex; flex-wrap: wrap; gap: .75rem; }
-.button, .copy, .linkedin, .address > a { display: inline-flex; align-items: center; gap: .6rem; }
+.button, .copy, .socials a, .address > a { display: inline-flex; align-items: center; gap: .6rem; }
 .button { padding: .75rem 1.75rem; border: 2px solid var(--button); border-radius: var(--pill); background: var(--button); color: var(--on-button); font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
 .button-outline { border-color: var(--ink); background: transparent; color: var(--ink); }
 .button-ink { border-color: var(--ink); background: var(--ink); color: var(--ground); }
@@ -158,6 +158,8 @@ button { font: inherit; cursor: pointer; }
 .contact > p { margin-block: .75rem 1.5rem; }
 .contact .address { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block: 2rem .5rem; font-size: 1.25rem; }
 .copy { min-height: 2.75rem; padding: .25rem 1.25rem; border: 1px solid var(--soft); border-radius: var(--pill); background: none; color: var(--ink); font-size: 1rem; }
+.socials { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: 1rem; list-style: none; }
+.socials a { min-height: 2.75rem; }
 .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
 
 /* ชวนไปนอกเวลางาน */

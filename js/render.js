@@ -114,6 +114,21 @@ const SiteRender = (() => {
       </article>`)}
     </section>` : '');
 
+  // โลโก้ที่ชุดไอคอนเคลื่อนไหวไม่มี ใช้เส้นแบบเดียวกัน
+  const LOGOS = {
+    facebook: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
+    tiktok: 'M21 7.917v4.034a9.948 9.948 0 0 1-5-1.951v4.5a6.5 6.5 0 1 1-8-6.326v4.326a2.5 2.5 0 1 0 4 2v-11.5h4.083a6.005 6.005 0 0 0 4.917 4.917z',
+    line: 'M21 10.663c0-4.224-4.041-7.663-9-7.663s-9 3.439-9 7.663c0 3.783 3.201 6.958 7.527 7.56 1.053.239.932.644.696 2.133-.039.238-.184.932.777.512.96-.42 5.18-3.201 7.073-5.48 1.304-1.504 1.927-3.029 1.927-4.715z',
+  };
+  const logo = (key) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LOGOS[key]}"/></svg>`;
+
+  const socials = (c) => {
+    const list = [['line', 'LINE'], ['linkedin', 'LinkedIn'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']].filter(([key]) => c[key]);
+    return has(list) ? `<ul class="socials" aria-label="ช่องทางติดต่ออื่น">${each(list, ([key, name]) => `
+        <li><a href="${esc(c[key])}" target="_blank" rel="noopener">${LOGOS[key] ? logo(key) : icon(key)}${name}</a></li>`)}
+      </ul>` : '';
+  };
+
   const contact = (c) => `
     <section class="chapter wrap contact" id="contact">
       <h2 class="plain-title">${phrases(c.contactTitle)}</h2>
@@ -121,7 +136,7 @@ const SiteRender = (() => {
       ${invites(c)}
       <p class="address"><a href="mailto:${esc(c.email)}">${icon('mail')}${esc(c.email)}</a>
         <button type="button" class="copy" data-copy="${esc(c.email)}">${icon('copy')}<span aria-live="polite">คัดลอกอีเมล</span></button></p>
-      ${c.linkedin ? `<p><a class="linkedin" href="${esc(c.linkedin)}" target="_blank" rel="noopener">${icon('linkedin')}LinkedIn</a></p>` : ''}
+      ${socials(c)}
     </section>`;
 
   const footer = (c) => `

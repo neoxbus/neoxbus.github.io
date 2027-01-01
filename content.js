@@ -9,6 +9,9 @@ const CONTENT = {
   company: 'MFEC',
   email: 'neoxbus@gmail.com',
   linkedin: 'https://www.linkedin.com/in/neoxbus/',
+  facebook: 'https://www.facebook.com/somsak.chonpathomphikullert',
+  tiktok: 'https://www.tiktok.com/@neoxbus',
+  line: 'https://line.me/ti/p/fiZUehdkvE',
 
   // วางไฟล์รูปไว้ในโฟลเดอร์ images แล้วใส่ชื่อ เช่น 'images/portrait.jpg'
   photo: 'images/portrait.jpg',
