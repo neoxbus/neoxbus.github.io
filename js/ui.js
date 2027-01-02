@@ -4,8 +4,8 @@
   const app = $('#app');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const PAGES = {
-    home: { file: './', title: `${CONTENT.name} | ${CONTENT.role}`, color: '#ecdfc2' },
-    playground: { file: 'playground.html', title: `นอกเวลางาน | ${CONTENT.name}`, color: '#0e3a2d' },
+    home: { file: './', title: `${CONTENT.name} | ${CONTENT.role}` },
+    playground: { file: 'playground.html', title: `นอกเวลางาน | ${CONTENT.name}` },
   };
   let page = app.dataset.page;
 
@@ -16,6 +16,16 @@
   };
 
   $('.brand').insertAdjacentText('beforeend', CONTENT.name);
+  // Avatar ใส่เสื้อสีตามธาตุของวัน เปิดหน้าค้างข้ามคืนก็เปลี่ยนให้
+  const dress = () => {
+    const e = SiteElement.today();
+    const src = `images/avatar-${e.key}.webp`;
+    const img = $('.brand img');
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.title = `วันนี้วันธาตุ${e.th} ใส่เสื้อสี${e.shirt}`;
+  };
+  dress();
+  document.addEventListener('visibilitychange', dress);
 
   const menu = $('#menu');
   const menuButton = $('.menu-button');
@@ -37,7 +47,7 @@
     setOpen(false);
     document.body.classList.toggle('playground', page === 'playground');
     document.title = PAGES[page].title;
-    $('meta[name="theme-color"]').content = PAGES[page].color;
+    window.SiteReading?.refresh();
     window.SiteIcons?.start();
     window.SiteLive?.start();
   }
@@ -104,7 +114,7 @@
   if (why) {
     try { history.replaceState(null, '', PAGES.playground.file); } catch { /* ใช้ URL เดิม */ }
     show('playground');
-    $('.world-bar').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิดด้านนอกเวลางานให้ก่อน</p>`);
+    $('.world-bar').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิด${SiteRender.esc(CONTENT.switchOnPlay[1])}ให้ก่อน</p>`);
   } else {
     show(page);
   }

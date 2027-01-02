@@ -23,16 +23,19 @@ const SiteRender = (() => {
     const links = page === 'playground'
       ? (c.projects || []).map((p, i) => [`project-${i + 1}`, p.name])
       : [['think', 'แนวคิด'], ['to', 'วิธีทำงาน'], ['impact', 'ผลลัพธ์']];
-    if (page === 'home' && has(c.topics)) links.push(['speaking', 'บรรยาย']);
+    if (page === 'home' && (has(c.topics) || has(c.coaching))) links.push(['speaking', has(c.topics) ? 'บรรยาย' : 'โค้ชชิง']);
     links.push(['contact', 'ติดต่อ']);
     return each(links, ([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`);
   };
 
-  const worldSwitch = (c, play) => `
-      <div class="world-bar"><div class="worlds"><span>เวลางาน</span>
-        <button type="button" role="switch" aria-checked="${play}" aria-label="นอกเวลางาน"><i></i></button>
-        <span>นอกเวลางาน</span></div>${play ? `
+  const worldSwitch = (c, play) => {
+    const [work, rest] = play ? c.switchOnPlay : c.switchOnWork;
+    return `
+      <div class="world-bar"><div class="worlds"><span>${esc(work)}</span>
+        <button type="button" role="switch" aria-checked="${play}" aria-label="${esc(rest)}"><i></i></button>
+        <span>${esc(rest)}</span></div>${play ? `
         <a class="button button-ink" href="./#top" data-flip>${icon('briefcase')}ดูงาน ${esc(c.role.replace(/ Manager$/, ''))}</a>` : ''}</div>`;
+  };
 
   const hero = (c, play) => `
     <section class="hero${c.photo ? ' has-photo' : ''}" id="top">
@@ -64,22 +67,18 @@ const SiteRender = (() => {
   const think = (c) => `
     <section class="chapter wrap" id="think">
       ${chapterHead('THINK AHEAD', c.thinkTitle)}
-      <div class="principles with-icons">${each(c.principles, (p, i) => `
-        <article>${pick(['activity', 'target', 'user-check'], i)}<h3>${phrases(p.title)}</h3><p>${esc(p.text)}</p></article>`)}
+      <div class="principles has-lead">${each(c.principles, (p) => `
+        <article><h3>${phrases(p.title)}</h3><p>${esc(p.text)}</p></article>`)}
       </div>
     </section>`;
 
   const to = (c) => `
     <section class="chapter wrap" id="to">
       ${chapterHead('TO', c.toTitle, c.toText)}
-      <ol class="journey">${each(c.steps, (s, i) => `
-        <li>${pick(['log-in', 'bar-chart-2', 'refresh', 'trending-up'], i)}<h3 lang="en">${esc(s.title)}</h3><p>${esc(s.text)}</p>
+      <ol class="journey">${each(c.steps, (s) => `
+        <li><h3 lang="en">${esc(s.title)}</h3><p>${esc(s.text)}</p>
           <p class="ai"><strong>AI ช่วย</strong> ${esc(s.ai)}</p></li>`)}
       </ol>
-      ${has(c.coaching) ? `<div class="coaching">
-        <div><h3>${phrases(c.coachingTitle)}</h3><p>${esc(c.coachingText)}</p></div>
-        <dl>${each(c.coaching, (k, i) => `<div><dt>${pick(['headphones', 'users', 'bookmark'], i)}${esc(k.title)}</dt><dd>${esc(k.text)}</dd></div>`)}</dl>
-      </div>` : ''}
     </section>`;
 
   const impact = (c) => `
@@ -101,17 +100,21 @@ const SiteRender = (() => {
       </div>`}
     </div></section>`;
 
-  const speaking = (c) => (has(c.topics) ? `
+  const coaching = (c) => (has(c.coaching) ? `
+      <div class="coaching"><div><h3>${phrases(c.coachingTitle)}</h3><p>${esc(c.coachingText)}</p></div>
+        <p class="coaching-how">${each(c.coaching, (k) => `<strong>${esc(k.title)}</strong> ${esc(k.text)} `)}</p></div>` : '');
+
+  const speaking = (c) => (has(c.topics) || has(c.coaching) ? `
     <section class="chapter wrap" id="speaking">
-      <h2 class="plain-title">หัวข้อบรรยาย</h2>
+      <h2 class="plain-title">${has(c.topics) ? 'บรรยายและโค้ชชิง' : 'โค้ชชิง'}</h2>
       ${each(c.topics, (t) => `
       <article class="topic">
-        <div>${icon('microphone')}<h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
+        <div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
           <p class="audience"><strong>เหมาะกับ</strong> ${esc(t.audience)}</p>
           ${t.format ? `<p class="audience"><strong>รูปแบบ</strong> ${esc(t.format)}</p>` : ''}
           <a class="button" href="${esc(mailto(c.email, c.speakSubject + t.title))}">เชิญบรรยายหัวข้อนี้</a></div>
         <div><h4>ผู้ฟังจะได้</h4><ul>${each(t.takeaways, (x) => `<li>${esc(x)}</li>`)}</ul></div>
-      </article>`)}
+      </article>`)}${coaching(c)}
     </section>` : '');
 
   // โลโก้ที่ชุดไอคอนเคลื่อนไหวไม่มี ใช้เส้นแบบเดียวกัน
@@ -176,7 +179,7 @@ const SiteRender = (() => {
 
   const playground = (c) => `<main id="main">${hero(c, true)}${projects(c)}${contact(c)}</main>${footer(c)}`;
 
-  return { esc, mailto, nav, home, playground };
+  return { esc, phrases, mailto, nav, home, playground };
 })();
 
 if (typeof module !== 'undefined') module.exports = SiteRender;
