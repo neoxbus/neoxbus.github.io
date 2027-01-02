@@ -58,9 +58,7 @@ button { font: inherit; cursor: pointer; }
 .button, .copy, .socials a, .address > a { display: inline-flex; align-items: center; gap: .6rem; }
 .button { padding: .75rem 1.75rem; border: 2px solid var(--button); border-radius: var(--pill); background: var(--button); color: var(--on-button); font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
 .button-outline { border-color: var(--ink); background: transparent; color: var(--ink); }
-.button-ink { border-color: var(--ink); background: var(--ink); color: var(--ground); }
-.button-ink:hover { background: transparent; color: var(--ink); }
-.button:not(.button-ink):hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.button:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 
 /* ไอคอนเคลื่อนไหว ใช้สีตามตัวอักษรรอบข้าง */
 .ic { display: inline-block; flex: none; width: 1.5em; height: 1.5em; vertical-align: -.35em; }
@@ -78,6 +76,7 @@ button { font: inherit; cursor: pointer; }
 .worlds i { position: absolute; top: 5px; left: 6px; width: 30px; height: 30px; border-radius: 50%; background: var(--thread); }
 .worlds button[aria-checked='true'] i { right: 6px; left: auto; }
 .why { grid-column: 1 / -1; margin: -.5rem 0 1.5rem; color: var(--soft); }
+.why a { display: inline-block; margin-left: .5rem; padding-block: .5rem; color: var(--link); font-weight: 600; white-space: nowrap; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* เปิดหน้า: เส้นจาก TO พาไปถึง DRIVE IMPACT */

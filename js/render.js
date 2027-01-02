@@ -33,9 +33,12 @@ const SiteRender = (() => {
     return `
       <div class="world-bar"><div class="worlds"><span>${esc(work)}</span>
         <button type="button" role="switch" aria-checked="${play}" aria-label="${esc(rest)}"><i></i></button>
-        <span>${esc(rest)}</span></div>${play ? `
-        <a class="button button-ink" href="./#top" data-flip>${icon('briefcase')}ดูงาน ${esc(c.role.replace(/ Manager$/, ''))}</a>` : ''}</div>`;
+        <span>${esc(rest)}</span></div></div>`;
   };
+
+  // ขึ้นเฉพาะตอนเว็บเปิดโลกพักผ่อนให้เอง ผู้ชมจึงยังไม่รู้ว่ามีหน้างาน
+  const why = (c, reason) => `<p class="why">${esc(reason)} จึงเปิด${esc(c.switchOnPlay[1])}ให้ก่อน
+        <a href="./#top" data-flip>ดูงาน ${esc(c.role.replace(/ Manager$/, ''))}</a></p>`;
 
   const hero = (c, play) => `
     <section class="hero${c.photo ? ' has-photo' : ''}" id="top">
@@ -179,7 +182,7 @@ const SiteRender = (() => {
 
   const playground = (c) => `<main id="main">${hero(c, true)}${projects(c)}${contact(c)}</main>${footer(c)}`;
 
-  return { esc, phrases, mailto, nav, home, playground };
+  return { esc, phrases, mailto, nav, why, home, playground };
 })();
 
 if (typeof module !== 'undefined') module.exports = SiteRender;

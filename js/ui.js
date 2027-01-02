@@ -114,7 +114,7 @@
   if (why) {
     try { history.replaceState(null, '', PAGES.playground.file); } catch { /* ใช้ URL เดิม */ }
     show('playground');
-    $('.world-bar').insertAdjacentHTML('afterend', `<p class="why">${SiteRender.esc(why)} จึงเปิด${SiteRender.esc(CONTENT.switchOnPlay[1])}ให้ก่อน</p>`);
+    $('.world-bar').insertAdjacentHTML('afterend', SiteRender.why(CONTENT, why));
   } else {
     show(page);
   }
