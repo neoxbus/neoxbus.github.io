@@ -5,6 +5,7 @@
 */
 const CONTENT = {
   name: 'Somsak Chonpathomphikullert',
+  footer: '© 2027 Somsak Chonpathomphikullert — พื้นที่แบ่งปันแนวคิดและมุมมองส่วนตัว',
   role: 'Customer Success Manager',
   company: 'MFEC',
   email: 'neoxbus@gmail.com',

@@ -145,7 +145,7 @@ const SiteRender = (() => {
 
   const footer = (c) => `
     <footer class="site-foot wrap">
-      <p>เว็บไซต์ส่วนตัวของ ${esc(c.name)} ความเห็นในเว็บเป็นของเจ้าของเว็บ ไม่ใช่ของบริษัท</p>
+      <p>${esc(c.footer)}</p>
     </footer>`;
 
   const peek = (c) => (has(c.projects) ? `
